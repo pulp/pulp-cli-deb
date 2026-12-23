@@ -3,6 +3,7 @@ from typing import ClassVar
 from pulp_glue.common.context import (  # type: ignore[attr-defined]
     EntityDefinition,
     PluginRequirement,
+    PreprocessedEntityDefinition,
     PulpContentContext,
     PulpEntityContext,
     PulpException,
@@ -193,7 +194,11 @@ class PulpAptRemoteContext(PulpEntityContext):
             body[field_name] = string_field or None
 
     def preprocess_entity(self, body: EntityDefinition, partial: bool = False) -> EntityDefinition:
-        body = super().preprocess_entity(body)
+        if isinstance(body, PreprocessedEntityDefinition):
+            # The lists have already been joined, joining the resulting strings would corrupt them.
+            return body
+
+        body = super().preprocess_entity(body, partial=partial)
         self.tuple_to_whitespace_separated_string("distributions", body)
         if "distributions" in body and body["distributions"] is None:
             raise PulpException("Must have at least one distribution for remote.")
