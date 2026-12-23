@@ -1,0 +1,1 @@
+Fixed `PulpAptRemoteContext.converge` corrupting `distributions`, `components` and `architectures` when updating an existing remote with `pulp-glue<0.39`, e.g. `main` was sent as `m a i n`.
