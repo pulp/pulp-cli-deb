@@ -6,6 +6,7 @@ from pulp_glue.common.context import (  # type: ignore[attr-defined]
     PulpContentContext,
     PulpEntityContext,
     PulpException,
+    PulpRemoteContext,
     PulpRepositoryContext,
     PulpRepositoryVersionContext,
 )
@@ -174,7 +175,7 @@ class PulpAptRemoteContext(PulpEntityContext):
     HREF = "deb_apt_remote_href"
     ID_PREFIX = "remotes_deb_apt"
     NEEDS_PLUGINS = [PluginRequirement("deb")]
-    NULLABLES = {"architectures", "components"}
+    NULLABLES = PulpRemoteContext.NULLABLES | {"architectures", "components"}
     PLUGIN = "deb"
     RESOURCE_TYPE = "apt"
 

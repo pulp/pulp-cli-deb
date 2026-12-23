@@ -74,6 +74,16 @@ expect_succ pulp deb remote update --name "${ENTITIES_NAME}" --architecture ""
 expect_succ pulp deb remote show --name "${ENTITIES_NAME}"
 assert "$(echo "$OUTPUT" | jq -r .architectures)" == "null"
 
+# Set and unset nullable fields common to all remotes:
+expect_succ pulp deb remote update --name "${ENTITIES_NAME}" --proxy-url "http://proxy.example.com" --client-cert "foo" --client-key "bar"
+expect_succ pulp deb remote show --name "${ENTITIES_NAME}"
+assert "$(echo "$OUTPUT" | jq -r .proxy_url)" == "http://proxy.example.com"
+assert "$(echo "$OUTPUT" | jq -r .client_cert)" == "foo"
+expect_succ pulp deb remote update --name "${ENTITIES_NAME}" --proxy-url "" --client-cert "" --client-key ""
+expect_succ pulp deb remote show --name "${ENTITIES_NAME}"
+assert "$(echo "$OUTPUT" | jq -r .proxy_url)" == "null"
+assert "$(echo "$OUTPUT" | jq -r .client_cert)" == "null"
+
 #  test with a gpg key if cli_version >= 0.24.0
 cli_version=$( pulp  --version  | awk '{print $NF}' )
 if [ "$({  echo "$cli_version" ; echo "0.24.0"; } | sort -V | tail -n1)" = "$cli_version" ]
